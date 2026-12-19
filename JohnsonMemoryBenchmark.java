@@ -48,17 +48,24 @@ public class JohnsonMemoryBenchmark {
         }
 
         // Add 3n more unique directed edges to form a sparse graph.
-        int target = 3 * n;
-        int added = 0;
-        while (added < target) {
-            int u = random.nextInt(n);
-            int v = random.nextInt(n);
-            if (u == v) continue;
-            if (seen.add(key(u, v))) {
-                g.addEdge(u, v, 1 + random.nextInt(20));
-                added++;
-            }
-        }
+        
+// Add up to 3n unique directed edges safely.
+long maxAdditionalEdges = (long) n * (n - 2);
+int target = (int) Math.min(3L * n, maxAdditionalEdges);
+int added = 0;
+
+while (added < target) {
+    int u = random.nextInt(n);
+    int v = random.nextInt(n);
+
+    if (u == v) continue;
+
+    if (seen.add(key(u, v))) {
+        g.addEdge(u, v, 1 + random.nextInt(20));
+        added++;
+    }
+}
+
         return g;
     }
 
